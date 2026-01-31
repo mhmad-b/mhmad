@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>كلية اليرموك - نظام إدارة المواد الدراسية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <style>
+        body { font-family: 'Cairo', sans-serif; }
+        .fade-in { animation: fadeIn 0.3s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .gradient-bg { background: linear-gradient(135deg, #1e40af 0%, #3b82f6 50%, #1d4ed8 100%); }
+        .card-hover { transition: all 0.3s ease; }
+        .card-hover:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+    <!-- Login Screen -->
+    <div id="loginScreen" class="fixed inset-0 gradient-bg flex items-center justify-center z-50 p-4">
+        <div class="w-full max-w-md">
+            <div id="loginForm" class="bg-white rounded-2xl shadow-2xl p-8 fade-in">
+                <div class="text-center mb-8">
+                    <div class="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-university text-4xl text-blue-600"></i>
+                    </div>
+                    <h1 class="text-2xl font-bold text-gray-800 mb-2">كلية اليرموك</h1>
+                    <p class="text-gray-600 text-sm">مرحباً بك في كلية اليرموك الجامعة<br>قسم التربية البدنية وعلوم الرياضة</p>
+                </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">اسم المستخدم</label>
+                        <input type="text" id="username" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 outline-none transition">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">كلمة المرور</label>
+                        <input type="password" id="password" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 outline-none transition">
+                    </div>
+                    <button onclick="login()" class="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition shadow-lg">
+                        تسجيل الدخول
+                    </button>
+                    <div id="loginError" class="text-red-500 text-sm text-center hidden">بيانات الدخول غير صحيحة</div>
+                </div>
+
+                <div class="mt-6 flex flex-col gap-3">
+                    <div class="relative">
+                        <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-gray-300"></div></div>
+                        <div class="relative flex justify-center text-sm"><span class="px-2 bg-white text-gray-500">أو</span></div>
+                    </div>
+                    <button onclick="showStudentRegister()" class="w-full bg-green-50 text-green-600 border border-green-200 py-3 rounded-lg font-semibold hover:bg-green-100 transition">
+                        <i class="fas fa-user-plus ml-2"></i>إنشاء حساب طالب جديد
+                    </button>
+                </div>
+
+                <div class="mt-6 pt-6 border-t border-gray-200 text-center text-xs text-gray-500">
+                    <p>المطور: محمد</p>
+                    <p class="mt-1">نظام إدارة المواد الدراسية © 2025</p>
+                </div>
+            </div>
+
+            <!-- Student Registration -->
+            <div id="studentRegisterForm" class="hidden bg-white rounded-2xl shadow-2xl p-8 fade-in">
+                <div class="text-center mb-6">
+                    <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-user-graduate text-3xl text-green-600"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-800">تسجيل طالب جديد</h2>
+                </div>
+
+                <form onsubmit="registerStudent(event)" class="space-y-4">
+                    <input type="text" id="studentFullName" class="w-full px-4 py-3 rounded-lg border focus:ring-2 focus:ring-green-500 outline-none" placeholder="الاسم الرباعي" required>
+                    <input type="text" id="studentRegUsername" class="w-full px-4 py-3 rounded-lg border focus:ring-2 focus:ring-green-500 outline-none" placeholder="اسم المستخدم" required>
+                    <input type="password" id="studentRegPassword" class="w-full px-4 py-3 rounded-lg border focus:ring-2 focus:ring-green-500 outline-none" placeholder="كلمة المرور" required>
+                    
+                    <div class="flex gap-3 mt-6">
+                        <button type="button" onclick="showLoginForm()" class="flex-1 bg-gray-100 text-gray-700 py-3 rounded-lg hover:bg-gray-200 transition">رجوع</button>
+                        <button type="submit" class="flex-1 bg-green-600 text-white py-3 rounded-lg hover:bg-green-700 transition shadow-lg">إنشاء الحساب</button>
+                    </div>
+                    <div id="registerError" class="text-red-500 text-sm text-center hidden"></div>
+                    <div id="registerSuccess" class="text-green-600 text-sm text-center hidden"></div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="mainApp" class="hidden">
+        <!-- Header -->
+        <header class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-40">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center h-16">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-graduation-cap text-white text-xl"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-xl font-bold text-gray-800">كلية اليرموك</h1>
+                            <p class="text-xs text-gray-500" id="userTypeDisplay"></p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <span class="text-sm text-gray-600" id="currentUserDisplay"></span>
+                        <button onclick="logout()" class="bg-red-50 text-red-600 px-4 py-2 rounded-lg hover:bg-red-100 transition text-sm font-medium">
+                            <i class="fas fa-sign-out-alt ml-2"></i>خروج
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Developer Panel -->
+        <div id="developerPanel" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            
+            <!-- Stats -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="bg-blue-600 text-white rounded-xl p-6 shadow-lg">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-blue-100 text-sm">المواد</p>
+                            <p class="text-3xl font-bold" id="devTotalSubjects">0</p>
+                        </div>
+                        <i class="fas fa-book text-4xl text-blue-200"></i>
+                    </div>
+                </div>
+                <div class="bg-green-600 text-white rounded-xl p-6 shadow-lg">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-green-100 text-sm">الأساتذة</p>
+                            <p class="text-3xl font-bold" id="devTotalTeachers">0</p>
+                        </div>
+                        <i class="fas fa-chalkboard-teacher text-4xl text-green-200"></i>
+                    </div>
+                </div>
+                <div class="bg-purple-600 text-white rounded-xl p-6 shadow-lg">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-purple-100 text-sm">الطلاب</p>
+                            <p class="text-3xl font-bold" id="devTotalStudents">0</p>
+                        </div>
+                        <i class="fas fa-users text-4xl text-purple-200"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <!-- Add Subject -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                        <i class="fas fa-book-medical text-blue-600"></i>
+                        إضافة مادة جديدة (يمكنك إضافة عدة مواد)
+                    </h2>
+                    <form id="addSubjectForm" class="space-y-4">
+                        <input type="text" id="subjectName" placeholder="اسم المادة" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 outline-none" required>
+                        <input type="text" id="doctorName" placeholder="اسم الدكتور" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 outline-none" required>
+                        
+                        <!-- Multiple Files -->
+                        <div class="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center bg-gray-50">
+                            <input type="file" id="pdfFiles" accept=".pdf" multiple class="hidden" onchange="updateFilesList(this)">
+                            <label for="pdfFiles" class="cursor-pointer text-gray-600 hover:text-blue-600 transition block">
+                                <i class="fas fa-cloud-upload-alt text-2xl mb-2"></i>
+                                <span id="filesLabel">اضغط لإضافة ملفات PDF (يمكنك اختيار أكثر من ملف)</span>
+                            </label>
+                            <div id="selectedFiles" class="mt-2 text-sm text-gray-600 text-right"></div>
+                        </div>
+
+                        <button type="submit" class="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition font-semibold shadow-md">
+                            <i class="fas fa-plus ml-2"></i>إضافة المادة الآن
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Add Teacher -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                        <i class="fas fa-user-plus text-green-600"></i>
+                        إضافة أستاذ جديد
+                    </h2>
+                    <form id="addTeacherForm" class="space-y-4">
+                        <input type="text" id="teacherUsername" placeholder="اسم المستخدم" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-green-500 outline-none" required>
+                        <input type="password" id="teacherPassword" placeholder="كلمة المرور" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-green-500 outline-none" required>
+                        <select id="teacherSubject" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-green-500 outline-none" required>
+                            <option value="">اختر المادة</option>
+                        </select>
+                        <button type="submit" class="w-full bg-green-600 text-white py-3 rounded-lg hover:bg-green-700 transition font-semibold shadow-md">
+                            <i class="fas fa-plus ml-2"></i>إضافة الأستاذ الآن
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Lists -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <!-- Subjects List -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">المواد المضافة</h3>
+                    <div id="subjectsList" class="space-y-3 max-h-96 overflow-y-auto"></div>
+                </div>
+
+                <!-- Teachers List -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">الأساتذة المضافون</h3>
+                    <div id="teachersList" class="space-y-3 max-h-96 overflow-y-auto"></div>
+                </div>
+            </div>
+
+            <!-- Students Management -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-8">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+                        <i class="fas fa-user-graduate text-indigo-600"></i>
+                        قائمة الطلاب المسجلين
+                    </h3>
+                    <button onclick="deleteAllStudents()" class="bg-red-50 text-red-600 border border-red-200 px-4 py-2 rounded-lg hover:bg-red-100 transition text-sm font-medium">
+                        <i class="fas fa-trash-alt ml-2"></i>حذف جميع الطلاب
+                    </button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-right">
+                        <thead class="bg-gray-50 border-b border-gray-200">
+                            <tr>
+                                <th class="px-4 py-3 text-sm font-medium text-gray-700">الاسم الرباعي</th>
+                                <th class="px-4 py-3 text-sm font-medium text-gray-700">اسم المستخدم</th>
+                                <th class="px-4 py-3 text-sm font-medium text-gray-700">تاريخ التسجيل</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentsTable" class="divide-y divide-gray-200"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Attendance Records -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+                        <i class="fas fa-history text-purple-600"></i>
+                        سجلات الحضور
+                    </h3>
+                    <button onclick="deleteAllAttendance()" class="bg-orange-50 text-orange-600 border border-orange-200 px-4 py-2 rounded-lg hover:bg-orange-100 transition text-sm font-medium">
+                        <i class="fas fa-eraser ml-2"></i>حذف سجلات الحضور
+                    </button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-right">
+                        <thead class="bg-gray-50 border-b border-gray-200">
+                            <tr>
+                                <th class="px-4 py-3 text-sm font-medium text-gray-700">الطالب</th>
+                                <th class="px-4 py-3 text-sm font-medium text-gray-700">المادة</th>
+                                <th class="px-4 py-3 text-sm font-medium text-gray-700">الوقت</th>
+                                <th class="px-4 py-3 text-sm font-medium text-gray-700">التاريخ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendanceTable" class="divide-y divide-gray-200"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Teacher Panel -->
+        <div id="teacherPanel" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                <h2 class="text-xl font-bold text-gray-800 mb-4">
+                    <i class="fas fa-clipboard-list text-green-600 ml-2"></i>
+                    سجلات حضور طلابي
+                </h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-right">
+                        <thead class="bg-gray-50 border-b border-gray-200">
+                            <tr>
+                                <th class="px-4 py-3 text-sm font-medium text-gray-700">الطالب</th>
+                                <th class="px-4 py-3 text-sm font-medium text-gray-700">المادة</th>
+                                <th class="px-4 py-3 text-sm font-medium text-gray-700">الوقت</th>
+                                <th class="px-4 py-3 text-sm font-medium text-gray-700">التاريخ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="teacherAttendanceTable" class="divide-y divide-gray-200"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Student Panel -->
+        <div id="studentPanel" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="mb-6 bg-blue-50 border border-blue-200 rounded-xl p-4 flex items-center justify-between">
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-800">المواد الدراسية</h2>
+                    <p class="text-gray-600 mt-1">يمكنك تحميل الملازم وتسجيل حضورك</p>
+                </div>
+                <div class="text-left">
+                    <p class="text-sm text-blue-600 font-semibold">الطالب:</p>
+                    <p class="text-lg font-bold text-blue-800" id="studentDisplayName"></p>
+                </div>
+            </div>
+            <div id="studentSubjectsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </div>
+    </div>
+
+    <script>
+        // تخزين البيانات - تم تصحيح المنطق هنا
+        let data = {
+            users: [
+                { username: 'mhmad22', password: 'B12345', type: 'developer', name: 'المطور محمد', fullName: 'المطور محمد' }
+            ],
+            subjects: [],
+            teachers: [],
+            attendance: []
+        };
+
+        let currentUser = null;
+
+        // تحميل البيانات عند البدء
+        window.onload = function() {
+            try {
+                const saved = localStorage.getItem('yarmoukAppData');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    // دمج البيانات المحفوظة مع الافتراضية للاحتفاظ بالمطور
+                    data = {
+                        ...parsed,
+                        users: parsed.users || data.users
+                    };
+                    // التأكد من وجود المطور
+                    if (!data.users.find(u => u.username === 'mhmad22')) {
+                        data.users.unshift({ 
+                            username: 'mhmad22', 
+                            password: 'B12345', 
+                            type: 'developer', 
+                            name: 'المطور محمد',
+                            fullName: 'المطور محمد'
+                        });
+                    }
+                }
+                console.log('تم تحميل البيانات:', data); // للتتبع
+            } catch (e) {
+                console.error('خطأ في تحميل البيانات:', e);
+            }
+        };
+
+        function saveData() {
+            try {
+                localStorage.setItem('yarmoukAppData', JSON.stringify(data));
+                console.log('تم حفظ البيانات:', data); // للتتبع
+                updateStats();
+            } catch (e) {
+                console.error('خطأ في الحفظ:', e);
+                alert('خطأ في حفظ البيانات! قد يكون التخزين ممتلئاً');
+            }
+        }
+
+        function updateStats() {
+            document.getElementById('devTotalSubjects').textContent = data.subjects.length;
+            document.getElementById('devTotalTeachers').textContent = data.teachers.length;
+            document.getElementById('devTotalStudents').textContent = data.users.filter(u => u.type === 'student').length;
+        }
+
+        // Login Functions
+        function login() {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            
+            const user = data.users.find(u => u.username === username && u.password === password);
+            
+            if (user) {
+                currentUser = user;
+                document.getElementById('loginScreen').classList.add('hidden');
+                document.getElementById('mainApp').classList.remove('hidden');
+                document.getElementById('currentUserDisplay').textContent = user.fullName || user.name;
+                document.getElementById('userTypeDisplay').textContent = 
+                    user.type === 'developer' ? 'لوحة التحكم - المطور' : 
+                    user.type === 'teacher' ? 'لوحة الأستاذ' : 'بوابة الطالب';
+                
+                if (user.type === 'student') {
+                    document.getElementById('studentDisplayName').textContent = user.fullName;
+                }
+                
+                showPanel(user.type);
+                document.getElementById('loginError').classList.add('hidden');
+            } else {
+                document.getElementById('loginError').classList.remove('hidden');
+            }
+        }
+
+        function showStudentRegister() {
+            document.getElementById('loginForm').classList.add('hidden');
+            document.getElementById('studentRegisterForm').classList.remove('hidden');
+        }
+
+        function showLoginForm() {
+            document.getElementById('studentRegisterForm').classList.add('hidden');
+            document.getElementById('loginForm').classList.remove('hidden');
+        }
+
+        function registerStudent(e) {
+            e.preventDefault();
+            
+            const fullName = document.getElementById('studentFullName').value.trim();
+            const username = document.getElementById('studentRegUsername').value.trim();
+            const password = document.getElementById('studentRegPassword').value;
+            
+            if (!fullName.includes(' ') || fullName.split(' ').length < 2) {
+                document.getElementById('registerError').textContent = 'الرجاء إدخال الاسم الرباعي';
+                document.getElementById('registerError').classList.remove('hidden');
+                return;
+            }
+            
+            if (data.users.find(u => u.username === username)) {
+                document.getElementById('registerError').textContent = 'اسم المستخدم موجود مسبقاً';
+                document.getElementById('registerError').classList.remove('hidden');
+                return;
+            }
+            
+            data.users.push({
+                username,
+                password,
+                type: 'student',
+                name: username,
+                fullName: fullName,
+                registerDate: new Date().toLocaleDateString('ar-SA')
+            });
+            
+            saveData();
+            
+            document.getElementById('registerError').classList.add('hidden');
+            document.getElementById('registerSuccess').textContent = 'تم الإنشاء بنجاح!';
+            document.getElementById('registerSuccess').classList.remove('hidden');
+            
+            setTimeout(() => {
+                document.getElementById('username').value = username;
+                showLoginForm();
+            }, 1500);
+        }
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('mainApp').classList.add('hidden');
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+        }
+
+        function showPanel(type) {
+            document.getElementById('developerPanel').classList.add('hidden');
+            document.getElementById('teacherPanel').classList.add('hidden');
+            document.getElementById('studentPanel').classList.add('hidden');
+            
+            if (type === 'developer') {
+                document.getElementById('developerPanel').classList.remove('hidden');
+                renderDeveloperPanel();
+            } else if (type === 'teacher') {
+                document.getElementById('teacherPanel').classList.remove('hidden');
+                renderTeacherPanel();
+            } else if (type === 'student') {
+                document.getElementById('studentPanel').classList.remove('hidden');
+                renderStudentPanel();
+            }
+        }
+
+        // المهم: معالجة إضافة أكثر من ملف
+        let selectedFiles = [];
+
+        function updateFilesList(input) {
+            selectedFiles = Array.from(input.files);
+            const container = document.getElementById('selectedFiles');
+            const label = document.getElementById('filesLabel');
+            
+            if (selectedFiles.length > 0) {
+                label.textContent = `تم اختيار ${selectedFiles.length} ملف`;
+                container.innerHTML = selectedFiles.map((f, i) => 
+                    `<div class="flex items-center gap-2 mt-1"><i class="fas fa-file-pdf text-red-500"></i> ${f.name}</div>`
+                ).join('');
+            } else {
+                label.textContent = 'اضغط لإضافة ملفات PDF (يمكنك اختيار أكثر من ملف)';
+                container.innerHTML = '';
+            }
+        }
+
+        // إضافة المادة - تم تصحيحها للسماح بإضافة أكثر من مادة
+        document.getElementById('addSubjectForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            console.log('جاري إضافة مادة...'); // للتتبع
+            
+            const name = document.getElementById('subjectName').value.trim();
+            const doctor = document.getElementById('doctorName').value.trim();
+            
+            if (!name || !doctor) {
+                alert('الرجاء ملء جميع الحقول');
+                return;
+            }
+
+            const subject = {
+                id: Date.now() + Math.random(), // معرف فريد
+                name: name,
+                doctor: doctor,
+                files: [] // مصفوفة للملفات المتعددة
+            };
+
+            // معالجة الملفات المتعددة
+            if (selectedFiles.length > 0) {
+                let processed = 0;
+                selectedFiles.forEach((file, index) => {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        subject.files.push({
+                            name: file.name,
+                            data: e.target.result
+                        });
+                        processed++;
+                        
+                        // عند الانتهاء من جميع الملفات
+                        if (processed === selectedFiles.length) {
+                            finishAddingSubject(subject);
+                        }
+                    };
+                    reader.readAsDataURL(file);
+                });
+            } else {
+                finishAddingSubject(subject);
+            }
+        });
+
+        function finishAddingSubject(subject) {
+            data.subjects.push(subject);
+            saveData();
+            renderDeveloperPanel();
+            
+            // إعادة تعيين النموذج
+            document.getElementById('addSubjectForm').reset();
+            selectedFiles = [];
+            document.getElementById('selectedFiles').innerHTML = '';
+            document.getElementById('filesLabel').textContent = 'اضغط لإضافة ملفات PDF (يمكنك اختيار أكثر من ملف)';
+            
+            alert('تم إضافة المادة بنجاح! يمكنك إضافة مادة أخرى الآن.');
+        }
+
+        // إضافة الأستاذ - تم التصحيح
+        document.getElementById('addTeacherForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            console.log('جاري إضافة أستاذ...'); // للتتبع
+            
+            const username = document.getElementById('teacherUsername').value.trim();
+            const password = document.getElementById('teacherPassword').value;
+            const subjectId = parseInt(document.getElementById('teacherSubject').value);
+            
+            if (!subjectId) {
+                alert('الرجاء اختيار المادة');
+                return;
+            }
+
+            // التحقق من عدم تكرار اسم المستخدم
+            if (data.users.find(u => u.username === username)) {
+                alert('اسم المستخدم موجود مسبقاً!');
+                return;
+            }
+
+            const teacher = {
+                username,
+                password,
+                subjectId: subjectId,
+                name: username
+            };
+
+            data.teachers.push(teacher);
+            data.users.push({
+                username,
+                password,
+                type: 'teacher',
+                name: username,
+                fullName: username
+            });
+            
+            saveData();
+            renderDeveloperPanel();
+            document.getElementById('addTeacherForm').reset();
+            
+            alert('تم إضافة الأستاذ بنجاح! يمكنك إضافة أستاذ آخر الآن.');
+        });
+
+        function renderDeveloperPanel() {
+            console.log('عرض لوحة المطور:', data.subjects.length, 'مواد'); // للتتبع
+            
+            // عرض المواد مع الملفات المتعددة
+            const subjectsList = document.getElementById('subjectsList');
+            subjectsList.innerHTML = '';
+            
+            if (data.subjects.length === 0) {
+                subjectsList.innerHTML = '<div class="text-gray-500 text-center py-4">لا توجد مواد مضافة بعد</div>';
+            } else {
+                data.subjects.forEach((subject, index) => {
+                    let filesHtml = '';
+                    if (subject.files && subject.files.length > 0) {
+                        filesHtml = `<div class="mt-2 space-y-1">
+                            ${subject.files.map(f => `<div class="text-xs text-blue-600 flex items-center gap-1"><i class="fas fa-file-pdf"></i> ${f.name}</div>`).join('')}
+                        </div>`;
+                    }
+                    
+                    subjectsList.innerHTML += `
+                        <div class="p-4 bg-gray-50 rounded-lg border border-gray-200 card-hover">
+                            <div class="flex justify-between items-start">
+                                <div class="flex-1">
+                                    <h4 class="font-bold text-gray-800 text-lg">${subject.name}</h4>
+                                    <p class="text-gray-600 text-sm">د. ${subject.doctor}</p>
+                                    ${filesHtml}
+                                </div>
+                                <button onclick="deleteSubject(${index})" class="text-red-500 hover:text-red-700 p-2 bg-white rounded-lg shadow-sm">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            // عرض الأساتذة
+            const teachersList = document.getElementById('teachersList');
+            teachersList.innerHTML = '';
+            
+            if (data.teachers.length === 0) {
+                teachersList.innerHTML = '<div class="text-gray-500 text-center py-4">لا يوجد أساتذة مضافون</div>';
+            } else {
+                data.teachers.forEach((teacher, index) => {
+                    const subject = data.subjects.find(s => s.id == teacher.subjectId);
+                    teachersList.innerHTML += `
+                        <div class="p-4 bg-gray-50 rounded-lg border border-gray-200 flex justify-between items-center card-hover">
+                            <div>
+                                <p class="font-bold text-gray-800">${teacher.name}</p>
+                                <p class="text-sm text-gray-600">${subject ? subject.name : 'بدون مادة'}</p>
+                            </div>
+                            <button onclick="deleteTeacher(${index})" class="text-red-500 hover:text-red-700 p-2 bg-white rounded-lg shadow-sm">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    `;
+                });
+            }
+
+            // تحديث قائمة المواد في نموذج الأستاذ
+            const teacherSubjectSelect = document.getElementById('teacherSubject');
+            const currentOptions = teacherSubjectSelect.innerHTML;
+            teacherSubjectSelect.innerHTML = '<option value="">اختر المادة</option>';
+            data.subjects.forEach(subject => {
+                teacherSubjectSelect.innerHTML += `<option value="${subject.id}">${subject.name}</option>`;
+            });
+
+            // عرض الطلاب
+            const studentsTable = document.getElementById('studentsTable');
+            studentsTable.innerHTML = '';
+            const students = data.users.filter(u => u.type === 'student');
+            if (students.length === 0) {
+                studentsTable.innerHTML = '<tr><td colspan="3" class="px-4 py-8 text-center text-gray-500">لا يوجد طلاب مسجلين</td></tr>';
+            } else {
+                students.forEach(student => {
+                    studentsTable.innerHTML += `
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-4 py-3 text-sm text-gray-900 font-medium">${student.fullName}</td>
+                            <td class="px-4 py-3 text-sm text-gray-500">${student.username}</td>
+                            <td class="px-4 py-3 text-sm text-gray-500">${student.registerDate}</td>
+                        </tr>
+                    `;
+                });
+            }
+
+            // عرض الحضور
+            renderAttendanceTable();
+            updateStats();
+        }
+
+        function deleteSubject(index) {
+            if (confirm('هل أنت متأكد من حذف هذه المادة؟ سيتم حذفها أيضاً من قائمة الأساتذة')) {
+                const subjectId = data.subjects[index].id;
+                data.subjects.splice(index, 1);
+                // حذف الأساتذة المرتبطين بهذه المادة
+                data.teachers = data.teachers.filter(t => t.subjectId != subjectId);
+                data.users = data.users.filter(u => !(u.type === 'teacher' && u.subjectId == subjectId));
+                saveData();
+                renderDeveloperPanel();
+            }
+        }
+
+        function deleteTeacher(index) {
+            if (confirm('هل أنت متأكد من حذف هذا الأستاذ؟')) {
+                const teacher = data.teachers[index];
+                data.teachers.splice(index, 1);
+                data.users = data.users.filter(u => u.username !== teacher.username);
+                saveData();
+                renderDeveloperPanel();
+            }
+        }
+
+        function deleteAllStudents() {
+            const count = data.users.filter(u => u.type === 'student').length;
+            if (count === 0) return;
+            
+            if (confirm(`هل أنت متأكد من حذف ${count} طالب؟ لا يمكن التراجع!`)) {
+                if (confirm('تأكيد نهائي لحذف جميع الطلاب؟')) {
+                    data.users = data.users.filter(u => u.type !== 'student');
+                    saveData();
+                    renderDeveloperPanel();
+                }
+            }
+        }
+
+        function deleteAllAttendance() {
+            if (data.attendance.length === 0) return;
+            if (confirm(`حذف ${data.attendance.length} سجل حضور؟`)) {
+                data.attendance = [];
+                saveData();
+                renderDeveloperPanel();
+            }
+        }
+
+        function renderAttendanceTable() {
+            const tbody = document.getElementById('attendanceTable');
+            tbody.innerHTML = '';
+            
+            if (data.attendance.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="px-4 py-8 text-center text-gray-500">لا توجد سجلات</td></tr>';
+                return;
+            }
+            
+            [...data.attendance].reverse().forEach(record => {
+                const subject = data.subjects.find(s => s.id == record.subjectId);
+                tbody.innerHTML += `
+                    <tr class="hover:bg-gray-50 border-b border-gray-100">
+                        <td class="px-4 py-3 text-sm text-gray-900">${record.studentFullName}</td>
+                        <td class="px-4 py-3 text-sm text-gray-900">${subject ? subject.name : 'غير معروف'}</td>
+                        <td class="px-4 py-3 text-sm text-gray-500">${record.time}</td>
+                        <td class="px-4 py-3 text-sm text-gray-500">${record.date}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        function renderTeacherPanel() {
+            const tbody = document.getElementById('teacherAttendanceTable');
+            tbody.innerHTML = '';
+            
+            const teacher = data.teachers.find(t => t.username === currentUser.username);
+            if (!teacher) return;
+            
+            const records = data.attendance.filter(a => a.subjectId == teacher.subjectId).reverse();
+            
+            if (records.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="px-4 py-8 text-center text-gray-500">لا توجد سجلات حضور</td></tr>';
+            } else {
+                records.forEach(record => {
+                    const subject = data.subjects.find(s => s.id == record.subjectId);
+                    tbody.innerHTML += `
+                        <tr class="hover:bg-gray-50 border-b border-gray-100">
+                            <td class="px-4 py-3 text-sm text-gray-900">${record.studentFullName}</td>
+                            <td class="px-4 py-3 text-sm text-gray-900">${subject ? subject.name : ''}</td>
+                            <td class="px-4 py-3 text-sm text-gray-500">${record.time}</td>
+                            <td class="px-4 py-3 text-sm text-gray-500">${record.date}</td>
+                        </tr>
+                    `;
+                });
+            }
+        }
+
+        function renderStudentPanel() {
+            const grid = document.getElementById('studentSubjectsGrid');
+            grid.innerHTML = '';
+
+            if (data.subjects.length === 0) {
+                grid.innerHTML = '<div class="col-span-full text-center text-gray-500 py-12">لا توجد مواد متاحة حالياً</div>';
+                return;
+            }
+
+            data.subjects.forEach(subject => {
+                const hasAttended = data.attendance.some(a => 
+                    a.studentName === currentUser.username && 
+                    a.subjectId == subject.id &&
+                    a.date === new Date().toLocaleDateString('ar-SA')
+                );
+
+                // عرض الملفات المتعددة
+                let filesHtml = '';
+                if (subject.files && subject.files.length > 0) {
+                    filesHtml = `<div class="space-y-2 mt-3">
+                        ${subject.files.map((file, idx) => `
+                            <a href="${file.data}" download="${file.name}" class="block w-full bg-gray-50 text-gray-700 text-center py-2 rounded-lg hover:bg-gray-100 transition text-sm border border-gray-200">
+                                <i class="fas fa-download ml-2 text-blue-500"></i>تحميل ${file.name}
+                            </a>
+                        `).join('')}
+                    </div>`;
+                }
+
+                grid.innerHTML += `
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 card-hover">
+                        <div class="flex items-start justify-between mb-4">
+                            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-book text-blue-600 text-xl"></i>
+                            </div>
+                            ${subject.files && subject.files.length > 0 ? `<span class="bg-blue-100 text-blue-600 text-xs px-2 py-1 rounded-full">${subject.files.length} ملف</span>` : ''}
+                        </div>
+                        <h3 class="text-lg font-bold text-gray-800 mb-1">${subject.name}</h3>
+                        <p class="text-sm text-gray-600 mb-4">د. ${subject.doctor}</p>
+                        
+                        ${filesHtml}
+                        
+                        <button onclick="markAttendance(${subject.id})" 
+                            class="w-full mt-3 py-2 rounded-lg transition text-sm font-medium ${hasAttended ? 'bg-green-100 text-green-700 cursor-default' : 'bg-blue-600 text-white hover:bg-blue-700'}"
+                            ${hasAttended ? 'disabled' : ''}>
+                            ${hasAttended ? '<i class="fas fa-check ml-2"></i>تم تسجيل الحضور' : '<i class="fas fa-check-circle ml-2"></i>تسجيل الحضور'}
+                        </button>
+                    </div>
+                `;
+            });
+        }
+
+        function markAttendance(subjectId) {
+            const now = new Date();
+            const attendance = {
+                studentName: currentUser.username,
+                studentFullName: currentUser.fullName,
+                subjectId: subjectId,
+                date: now.toLocaleDateString('ar-SA'),
+                time: now.toLocaleTimeString('ar-SA')
+            };
+
+            data.attendance.push(attendance);
+            saveData();
+            
+            // رسالة نجاح مؤقتة
+            const btn = event.target;
+            btn.innerHTML = '<i class="fas fa-check ml-2"></i>تم التسجيل!';
+            btn.classList.remove('bg-blue-600', 'hover:bg-blue-700');
+            btn.classList.add('bg-green-500');
+            
+            setTimeout(() => {
+                renderStudentPanel();
+            }, 1000);
+        }
+
+        // السماح بالدخول بالضغط على Enter
+        document.getElementById('password').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') login();
+        });
+    </script>
+</body>
+</html>
